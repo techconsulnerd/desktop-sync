@@ -121,13 +121,15 @@ FROM with-sidecars AS check
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
     --mount=type=cache,id=cargo-target-check,target=/app/src-tauri/target \
-    bash -c "npm run build && npm run check && npm run test && cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
+    bash -c "npm run build && npm run check && npm run test && bash scripts/check-version.sh && cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
 
 FROM with-sidecars AS dev
 RUN npm run build
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 FROM with-sidecars AS release-build
+# Refuse to produce installers whose names/metadata disagree with the changelog.
+RUN bash scripts/check-version.sh
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
     --mount=type=cache,id=cargo-target,target=/app/src-tauri/target \

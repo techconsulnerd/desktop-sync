@@ -70,6 +70,7 @@ Desktop Sync is a cross-platform desktop app built on **Tauri 2 + Svelte 5 + Tai
 | --- | --- |
 | UI dev preview in browser (mocked invoke) | `bash scripts/dev-ui.sh` → open http://localhost:8088 |
 | Build all release artifacts (Linux AppImage/deb + Windows NSIS setup.exe) | `bash scripts/build.sh release` |
+| Bump the app version (`Cargo.toml`, `package.json`, lockfiles) | `bash scripts/set-version.sh x.y.z` |
 | Lint + typecheck + tests | `bash scripts/build.sh check` |
 | One-off shell (npm/shadcn CLI, cargo, etc.) | `bash scripts/tool.sh` |
 | Build the dev image only | `bash scripts/build.sh dev` |
@@ -82,6 +83,7 @@ Build artifacts are exported directly into `./release/`.
 <summary><b>Build notes</b></summary>
 
 - `scripts/build.sh release` clears `./release/`, then runs `docker buildx bake release`. That target builds Linux and Windows artifacts sequentially and exports a flat `./release/`.
+- Installer names and package metadata use the `src-tauri/Cargo.toml` version (`tauri.conf.json` has no `version`, so Tauri falls back to it). `scripts/check-version.sh` fails the check and release builds when `Cargo.toml`, `package.json`, and the newest `CHANGELOG.md` release disagree.
 - Source is baked into images. There is no bind mount and no live file sync, so rerun `scripts/dev-ui.sh` after editing UI files. Build and check targets always use the current source.
 - The first build runs `npm install` and downloads Cargo dependencies. BuildKit cache mounts persist npm, Cargo, cargo-xwin, and `src-tauri/target` data, so later builds are incremental.
 - Lockfiles are not committed and are excluded from the build context; npm and Cargo resolve dependencies during image builds.

@@ -1,4 +1,5 @@
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
+import { version as packageVersion } from "../../package.json";
 import type { AppInfo } from "./types";
 
 declare global {
@@ -154,7 +155,7 @@ const failedMockRun: JobRun = {
 };
 
 const mocks: Record<string, unknown> = {
-  app_info: { name: "desktop-sync", version: "0.1.0" } satisfies AppInfo,
+  app_info: { name: "desktop-sync", version: packageVersion } satisfies AppInfo,
   rclone_version: mockRcloneVersion,
   sidecar_status: { running: true, version: mockRcloneVersion, lastError: null } satisfies SidecarStatus,
   rclone_engine_status: mockRcloneEngineStatus,

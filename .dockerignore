@@ -8,6 +8,7 @@ src-tauri/Cargo.lock
 src-tauri/binaries/*
 !src-tauri/binaries/.gitkeep
 *.md
+!CHANGELOG.md
 .env
 .env.*
 *.local
