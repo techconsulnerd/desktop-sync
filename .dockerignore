@@ -1,0 +1,15 @@
+.git
+node_modules
+dist
+release
+src-tauri/target
+package-lock.json
+src-tauri/Cargo.lock
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+*.md
+.env
+.env.*
+*.local
+.home
+.appdata
