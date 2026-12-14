@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: com.rclonedesktopsync.desktop
+PackageVersion: 1.0.0
+DefaultLocale: en-US
+ManifestType: installer
+ManifestVersion: 1.6.0
+InstallerType: nsis
+InstallerUrl: https://github.com/rclone/desktop-sync/releases/download/v1.0.0/Desktop Sync_1.0.0_x64-setup.exe
+InstallerSha256: 34b1062dda8a3cd177f342c7de4b2a37b8e2e49c3e685e06354d917bd9be002e
+InstallModes:
+  - silent
+  - silentWithProgress
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /S
+PackageName: Desktop Sync
+Publisher: techconsulnerd
+ManifestSource: Created for Desktop Sync Tauri application

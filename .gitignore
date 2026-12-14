@@ -1,6 +1,7 @@
 node_modules/
 dist/
-release/
+release/*
+!release/*.winget
 package-lock.json
 src-tauri/Cargo.lock
 src-tauri/target/
@@ -11,3 +12,6 @@ src-tauri/binaries/*
 Thumbs.db
 .home/
 .appdata/
+
+# Development certificate
+devcert.pfx

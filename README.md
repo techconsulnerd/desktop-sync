@@ -53,6 +53,17 @@ Desktop Sync is a cross-platform desktop app built on **Tauri 2 + Svelte 5 + Tai
 
 ## Getting started
 
+### ⚠️ Windows SmartScreen Warning (first run)
+On Windows, the first time you run the **Desktop Sync NSIS installer** (`Desktop Sync_1.0.0_x64-setup.exe`), Windows SmartScreen may warn that the publisher is untrusted or that the app was downloaded from the internet. This is expected for unsigned installers.
+
+**To install anyway:**
+1. Click **More info** → **Run anyway**
+2. Or right-click the file → **Properties** → **Unblock** → **OK** → run the installer
+
+This warning occurs because the NSIS installer is not code-signed with a trusted certificate. For production distribution, you would need to code-sign the installer with a code signing certificate. Until then, users must manually confirm the install.
+
+If you installed via **winget**, the manifest automatically handles the download and installation, but the same SmartScreen warning may appear for the NSIS installer it runs.
+
 ### Requirements
 
 - **Docker with Buildx.** No local Node, Rust, or Tauri toolchain is needed (or allowed, see [CONTRIBUTING.md](CONTRIBUTING.md)).
