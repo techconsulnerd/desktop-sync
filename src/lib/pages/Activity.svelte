@@ -8,8 +8,17 @@
   import * as Card from "$lib/components/ui/card";
   import { Badge } from "$lib/components/ui/badge";
   import { Button } from "$lib/components/ui/button";
+  import SelectField from "$lib/components/SelectField.svelte";
   import RunErrors from "$lib/components/RunErrors.svelte";
   import { runErrorList } from "$lib/errors";
+
+  const statusOptions = [
+    { value: "all", label: "All statuses" },
+    { value: "running", label: "Running" },
+    { value: "success", label: "Success" },
+    { value: "failed", label: "Failed" },
+    { value: "cancelled", label: "Cancelled" },
+  ];
 
   let runs = $state<JobRun[]>([]);
   let jobsMap = $state<Record<string, SyncJob>>({});
@@ -75,16 +84,7 @@
       <p class="text-muted-foreground text-sm">Execution history across all sync jobs.</p>
     </div>
     <div class="flex items-center gap-2">
-      <select
-        class="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        bind:value={filter}
-      >
-        <option value="all">All statuses</option>
-        <option value="running">Running</option>
-        <option value="success">Success</option>
-        <option value="failed">Failed</option>
-        <option value="cancelled">Cancelled</option>
-      </select>
+      <SelectField class="w-fit" bind:value={filter} options={statusOptions} />
       <Button variant="outline" size="sm" onclick={refresh}>Refresh</Button>
     </div>
   </div>

@@ -7,6 +7,7 @@
   import { Button } from "../ui/button";
   import { Input } from "../ui/input";
   import * as Dialog from "../ui/dialog";
+  import SelectField from "../SelectField.svelte";
 
   let {
     value = $bindable(""),
@@ -26,6 +27,13 @@
 
   let selectedRemoteType = $derived(
     remotes.find((remote) => remote.name === selectedRemote)?.remoteType ?? "",
+  );
+
+  let remoteOptions = $derived(
+    remotes.map((remote) => ({
+      value: remote.name,
+      label: `${remote.name} (${remote.remoteType})`,
+    })),
   );
 
   onMount(() => {
@@ -140,16 +148,14 @@
     <div class="space-y-3 py-2">
       <div class="flex items-center gap-2">
         <label for="remote-select" class="text-xs font-medium shrink-0">Remote:</label>
-        <select
+        <SelectField
           id="remote-select"
-          class="flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          value={selectedRemote}
-          onchange={(e) => handleRemoteChange((e.target as HTMLSelectElement).value)}
-        >
-          {#each remotes as r (r.name)}
-            <option value={r.name}>{r.name} ({r.remoteType})</option>
-          {/each}
-        </select>
+          class="min-w-0"
+          bind:value={selectedRemote}
+          onValueChange={handleRemoteChange}
+          options={remoteOptions}
+          placeholder="No remotes"
+        />
         {#if selectedRemoteType === "local"}
           <Button variant="outline" size="sm" type="button" class="shrink-0" onclick={browseLocal}>
             Local…

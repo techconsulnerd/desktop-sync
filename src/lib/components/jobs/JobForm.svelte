@@ -2,11 +2,24 @@
   import type { SyncJob, SyncDirection } from "../../types";
   import { upsertJob } from "../../api";
   import FolderPicker from "./FolderPicker.svelte";
+  import SelectField from "../SelectField.svelte";
   import * as Dialog from "../ui/dialog";
   import { Button } from "../ui/button";
   import { Input } from "../ui/input";
   import { Label } from "../ui/label";
   import { toast } from "svelte-sonner";
+
+  const directionOptions = [
+    { value: "sync", label: "Sync (mirror)" },
+    { value: "copy", label: "Copy (additive)" },
+    { value: "move", label: "Move (delete source)" },
+  ];
+
+  const scheduleOptions = [
+    { value: "manual", label: "Manual only" },
+    { value: "interval", label: "Repeat interval" },
+    { value: "daily", label: "Daily at specific time" },
+  ];
 
   let {
     open = $bindable(false),
@@ -150,15 +163,12 @@
       <div class="grid grid-cols-2 gap-3">
         <div class="space-y-1">
           <Label for="job-direction">Operation</Label>
-          <select
+          <SelectField
             id="job-direction"
-            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            bind:value={direction}
-          >
-            <option value="sync">Sync (mirror)</option>
-            <option value="copy">Copy (additive)</option>
-            <option value="move">Move (delete source)</option>
-          </select>
+            value={direction}
+            onValueChange={(next) => (direction = next as SyncDirection)}
+            options={directionOptions}
+          />
         </div>
 
         <div class="space-y-1 flex flex-col justify-end pb-1.5">
@@ -178,14 +188,11 @@
         <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Schedule</div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <select
-              class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              bind:value={scheduleType}
-            >
-              <option value="manual">Manual only</option>
-              <option value="interval">Repeat interval</option>
-              <option value="daily">Daily at specific time</option>
-            </select>
+            <SelectField
+              value={scheduleType}
+              onValueChange={(next) => (scheduleType = next as typeof scheduleType)}
+              options={scheduleOptions}
+            />
           </div>
           <div>
             {#if scheduleType === "interval"}

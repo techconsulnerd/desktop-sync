@@ -7,6 +7,7 @@
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import { Label } from "$lib/components/ui/label";
+  import SelectField from "$lib/components/SelectField.svelte";
 
   let {
     provider,
@@ -129,7 +130,6 @@
   }
 
   const labelClass = "text-sm leading-none font-medium select-none";
-  const inputClass = "flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 </script>
 
 <form class="min-w-0 space-y-4" onsubmit={handleSubmit}>
@@ -157,11 +157,11 @@
         {#if field.required}<span class="text-destructive">*</span>{/if}
       </Label>
       {#if field.kind === "select"}
-        <select id={`wizard-${field.key}`} bind:value={values[field.key]} class={inputClass}>
-          {#each field.options ?? [] as option (option.value)}
-            <option value={option.value}>{option.label}</option>
-          {/each}
-        </select>
+        <SelectField
+          id={`wizard-${field.key}`}
+          bind:value={values[field.key]}
+          options={field.options ?? []}
+        />
       {:else if field.kind === "password"}
         <Input
           id={`wizard-${field.key}`}

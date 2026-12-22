@@ -18,6 +18,7 @@
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import { Label } from "$lib/components/ui/label";
+  import SelectField from "$lib/components/SelectField.svelte";
   import { toast } from "svelte-sonner";
 
   const defaultSettings: AppSettings = {
@@ -45,6 +46,13 @@
     { value: "bundled", label: "Built-in rclone", description: "App-shipped rclone, or a verified update stored in app data." },
     { value: "system", label: "Installed on this device", description: "Use an existing rclone CLI found on PATH." },
     { value: "custom", label: "Custom binary", description: "Use a specific rclone / rclone.exe path." },
+  ];
+
+  const logLevels = [
+    { value: "error", label: "error" },
+    { value: "notice", label: "notice" },
+    { value: "info", label: "info" },
+    { value: "debug", label: "debug" },
   ];
 
   async function load() {
@@ -230,16 +238,11 @@
         </div>
         <div class="space-y-1">
           <Label for="log-level">Log level</Label>
-          <select
+          <SelectField
             id="log-level"
-            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             bind:value={settings.logLevel}
-          >
-            <option value="error">error</option>
-            <option value="notice">notice</option>
-            <option value="info">info</option>
-            <option value="debug">debug</option>
-          </select>
+            options={logLevels}
+          />
         </div>
       </Card.Content>
     </Card.Root>
@@ -254,15 +257,12 @@
       <Card.Content class="space-y-4 text-sm">
         <div class="space-y-1">
           <Label for="rclone-source">rclone source</Label>
-          <select
+          <SelectField
             id="rclone-source"
-            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            bind:value={settings.rcloneSource}
-          >
-            {#each rcloneSources as source (source.value)}
-              <option value={source.value}>{source.label}</option>
-            {/each}
-          </select>
+            value={settings.rcloneSource}
+            onValueChange={(next) => (settings.rcloneSource = next as RcloneSource)}
+            options={rcloneSources}
+          />
           {#if rcloneSources.find((s) => s.value === settings.rcloneSource)?.description}
             <p class="text-xs text-muted-foreground">
               {rcloneSources.find((s) => s.value === settings.rcloneSource)?.description}
