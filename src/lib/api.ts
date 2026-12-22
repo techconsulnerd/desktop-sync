@@ -75,10 +75,15 @@ export async function testRemote(name: string): Promise<boolean> {
 export async function remoteAuthorize(
   provider: string,
   requestId: string = crypto.randomUUID(),
+  clientId?: string,
+  clientSecret?: string,
 ): Promise<RemoteAuthorizeResult> {
   const id = requestId.toLowerCase();
   if (cancelledAuthorizations.has(id)) throw new Error("authorization cancelled");
-  const result = await invoke<RemoteAuthorizeResult>("remote_authorize", { provider, requestId });
+  const args: Record<string, unknown> = { provider, requestId };
+  if (clientId !== undefined) args.clientId = clientId;
+  if (clientSecret !== undefined) args.clientSecret = clientSecret;
+  const result = await invoke<RemoteAuthorizeResult>("remote_authorize", args);
   if (cancelledAuthorizations.has(id)) throw new Error("authorization cancelled");
   return result;
 }

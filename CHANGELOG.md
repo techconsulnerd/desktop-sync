@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+
+- Google Drive and Dropbox remote setup now passes a custom OAuth client ID and
+  client secret to `rclone authorize`, so the token is issued to the user's
+  OAuth app instead of rclone's built-in app. Client credentials are supplied
+  through the authorize process environment rather than its command line, and
+  the client secret is stored in plain text as rclone expects so token refresh
+  keeps using the same OAuth app.
+
 ## [1.0.0] - 2026-12-13
 
 First public release. The app is a complete desktop front end for rclone:
@@ -86,5 +97,6 @@ follow transfers live.
 - macOS packaging is not included yet; it must be built on a Mac or in CI with
   `tauri-apps/tauri-action`.
 
-[Unreleased]: https://github.com/techconsulnerd/desktop-sync/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/techconsulnerd/desktop-sync/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/techconsulnerd/desktop-sync/releases/tag/v1.0.1
 [1.0.0]: https://github.com/techconsulnerd/desktop-sync/releases/tag/v1.0.0

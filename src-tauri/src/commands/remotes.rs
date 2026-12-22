@@ -21,8 +21,13 @@ struct AuthUrlEvent {
 
 /// Sentinel keys / key suffixes whose values must be obscured before
 /// `config/create`. OAuth token fields must never appear here — rclone stores
-/// tokens as plain JSON.
+/// tokens as plain JSON. OAuth client secrets are also stored in plain text by
+/// rclone and passed verbatim to the token endpoint, so they must not be
+/// obscured either.
 fn needs_obscuring(key: &str) -> bool {
+    if key == "client_secret" {
+        return false;
+    }
     key.ends_with("_secret")
         || key == "pass"
         || key == "password"
@@ -169,6 +174,8 @@ pub async fn remote_authorize(
     authorizations: tauri::State<'_, authorize::AuthorizationManager>,
     provider: String,
     request_id: String,
+    client_id: Option<String>,
+    client_secret: Option<String>,
 ) -> Result<RemoteAuthorizeResult, AppError> {
     let event_request_id = request_id.clone();
     let sink: authorize::AuthUrlSink = std::sync::Arc::new(move |url: &str| {
@@ -187,7 +194,7 @@ pub async fn remote_authorize(
         }));
     });
     let token = authorizations
-        .authorize(&provider, &request_id, sink)
+        .authorize(&provider, client_id, client_secret, &request_id, sink)
         .await?;
     Ok(RemoteAuthorizeResult { token })
 }
@@ -216,7 +223,6 @@ mod needs_obscuring_tests {
     fn obscures_secret_suffixed_and_password_keys() {
         assert!(needs_obscuring("pass"));
         assert!(needs_obscuring("password"));
-        assert!(needs_obscuring("client_secret"));
         assert!(needs_obscuring("some_secret"));
     }
 
@@ -231,6 +237,9 @@ mod needs_obscuring_tests {
         // OAuth tokens are stored plain by rclone and must never be obscured.
         assert!(!needs_obscuring("token"));
         assert!(!needs_obscuring("refresh_token"));
+        // rclone stores OAuth client secrets in plain text and passes them
+        // verbatim to the token endpoint, so obscuring them breaks refresh.
+        assert!(!needs_obscuring("client_secret"));
         // Non-secret configuration.
         assert!(!needs_obscuring("client_id"));
         assert!(!needs_obscuring("region"));

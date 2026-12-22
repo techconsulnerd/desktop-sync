@@ -1,6 +1,6 @@
 [package]
 name = "desktop-sync"
-version = "1.0.0"
+version = "1.0.1"
 description = "desktop-sync backend"
 license = "Apache-2.0"
 authors = []

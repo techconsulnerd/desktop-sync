@@ -29,6 +29,63 @@ fn failure(message: &str) -> AppError {
     AppError::Rclone(message.to_string())
 }
 
+/// OAuth client credentials supplied by the user for one authorization flow.
+///
+/// Kept opaque (no `Debug`) so the client secret cannot accidentally be
+/// included in diagnostics.
+struct OAuthClientCredentials {
+    client_id: String,
+    client_secret: String,
+}
+
+impl OAuthClientCredentials {
+    fn from_parts(
+        client_id: Option<String>,
+        client_secret: Option<String>,
+    ) -> Result<Option<Self>, AppError> {
+        let client_id = client_id.unwrap_or_default().trim().to_string();
+        let client_secret = client_secret.unwrap_or_default().trim().to_string();
+        match (client_id.is_empty(), client_secret.is_empty()) {
+            (true, true) => Ok(None),
+            (false, false) => Ok(Some(Self {
+                client_id,
+                client_secret,
+            })),
+            _ => Err(failure(
+                "custom OAuth client requires both a client ID and a client secret",
+            )),
+        }
+    }
+}
+
+fn client_env_keys(provider: &str) -> Result<(&'static str, &'static str), AppError> {
+    match provider {
+        "drive" => Ok(("RCLONE_DRIVE_CLIENT_ID", "RCLONE_DRIVE_CLIENT_SECRET")),
+        "dropbox" => Ok(("RCLONE_DROPBOX_CLIENT_ID", "RCLONE_DROPBOX_CLIENT_SECRET")),
+        _ => Err(failure("unsupported authorization provider")),
+    }
+}
+
+/// Pass OAuth client credentials to `rclone authorize` through its
+/// environment rather than argv, so the secret is not exposed in the process
+/// command line. Inherited backend credentials are cleared first so the
+/// wizard's values (including "use rclone's built-in client") are
+/// authoritative.
+fn apply_client_credentials(
+    command: &mut Command,
+    provider: &str,
+    credentials: Option<&OAuthClientCredentials>,
+) -> Result<(), AppError> {
+    let (id_key, secret_key) = client_env_keys(provider)?;
+    command.env_remove(id_key).env_remove(secret_key);
+    if let Some(credentials) = credentials {
+        command
+            .env(id_key, &credentials.client_id)
+            .env(secret_key, &credentials.client_secret);
+    }
+    Ok(())
+}
+
 fn strip_ansi(input: &str) -> String {
     let mut output = String::with_capacity(input.len());
     let mut chars = input.chars().peekable();
@@ -274,12 +331,14 @@ impl AuthorizationManager {
     pub async fn authorize(
         &self,
         provider: &str,
+        client_id: Option<String>,
+        client_secret: Option<String>,
         request_id: &str,
         sink: AuthUrlSink,
     ) -> Result<String, AppError> {
-        if !matches!(provider, "drive" | "dropbox") {
-            return Err(failure("unsupported authorization provider"));
-        }
+        // Validate the provider before handling any credentials.
+        client_env_keys(provider)?;
+        let credentials = OAuthClientCredentials::from_parts(client_id, client_secret)?;
         let binary_provider = self
             .binary_provider
             .read()
@@ -294,6 +353,7 @@ impl AuthorizationManager {
             // own opener inherits the AppImage environment on Linux and fails
             // silently there. This flag makes rclone print the link instead.
             .arg("--auth-no-open-browser");
+        apply_client_credentials(&mut command, provider, credentials.as_ref())?;
         // Suppress the console window this console-subsystem binary would
         // otherwise allocate on Windows (same as the rcd sidecar spawn).
         crate::rclone::sidecar::prevent_console_window(&mut command);
@@ -560,6 +620,122 @@ mod tests {
         })
         .await
         .expect("authorization shutdown test timed out");
+    }
+
+    #[test]
+    fn custom_client_credentials_require_both_parts() {
+        assert!(OAuthClientCredentials::from_parts(None, None)
+            .unwrap()
+            .is_none());
+        assert!(
+            OAuthClientCredentials::from_parts(Some("  ".to_string()), Some("\t".to_string()))
+                .unwrap()
+                .is_none()
+        );
+
+        let credentials = OAuthClientCredentials::from_parts(
+            Some(" client ".to_string()),
+            Some(" secret ".to_string()),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(credentials.client_id, "client");
+        assert_eq!(credentials.client_secret, "secret");
+
+        for (id, secret) in [
+            (Some("user-client-id".to_string()), None),
+            (None, Some("user-client-secret".to_string())),
+            (Some("user-client-id".to_string()), Some("  ".to_string())),
+        ] {
+            let error = OAuthClientCredentials::from_parts(id, secret)
+                .err()
+                .unwrap();
+            assert!(error
+                .to_string()
+                .contains("both a client ID and a client secret"));
+            assert!(!error.to_string().contains("user-client-id"));
+            assert!(!error.to_string().contains("user-client-secret"));
+        }
+    }
+
+    #[tokio::test]
+    async fn credentials_reach_authorize_via_environment_and_replace_inherited_values() {
+        timeout(Duration::from_secs(10), async {
+            for (provider, id_key, secret_key) in [
+                (
+                    "drive",
+                    "RCLONE_DRIVE_CLIENT_ID",
+                    "RCLONE_DRIVE_CLIENT_SECRET",
+                ),
+                (
+                    "dropbox",
+                    "RCLONE_DROPBOX_CLIENT_ID",
+                    "RCLONE_DROPBOX_CLIENT_SECRET",
+                ),
+            ] {
+                let credentials = OAuthClientCredentials::from_parts(
+                    Some("custom-client".to_string()),
+                    Some("custom-secret".to_string()),
+                )
+                .unwrap();
+
+                let (_keepalive, cancel) = watch::channel(false);
+                let mut command = test_support::command("auth-env");
+                command
+                    .env(id_key, "inherited-client")
+                    .env(secret_key, "inherited-secret");
+                apply_client_credentials(&mut command, provider, credentials.as_ref()).unwrap();
+                let outcome =
+                    run_command(command, cancel, Duration::from_secs(3), silent_sink()).await;
+                outcome.cleanup.unwrap();
+                let token: serde_json::Value =
+                    serde_json::from_str(&outcome.result.unwrap()).unwrap();
+                assert_eq!(
+                    token
+                        .get(format!("{provider}_client_id"))
+                        .and_then(serde_json::Value::as_str),
+                    Some("custom-client")
+                );
+                assert_eq!(
+                    token
+                        .get(format!("{provider}_client_secret"))
+                        .and_then(serde_json::Value::as_str),
+                    Some("custom-secret")
+                );
+
+                // Empty form values must force rclone's built-in client even
+                // when the parent environment carries custom credentials.
+                let (_keepalive, cancel) = watch::channel(false);
+                let mut command = test_support::command("auth-env");
+                command
+                    .env(id_key, "inherited-client")
+                    .env(secret_key, "inherited-secret");
+                apply_client_credentials(&mut command, provider, None).unwrap();
+                let outcome =
+                    run_command(command, cancel, Duration::from_secs(3), silent_sink()).await;
+                outcome.cleanup.unwrap();
+                let token: serde_json::Value =
+                    serde_json::from_str(&outcome.result.unwrap()).unwrap();
+                assert!(token
+                    .get(&format!("{provider}_client_id"))
+                    .unwrap()
+                    .is_null());
+                assert!(token
+                    .get(&format!("{provider}_client_secret"))
+                    .unwrap()
+                    .is_null());
+            }
+        })
+        .await
+        .expect("authorization environment test timed out");
+    }
+
+    #[test]
+    fn rejects_authorization_providers_without_a_known_env_mapping() {
+        let error = client_env_keys("s3").err().unwrap();
+        assert!(error
+            .to_string()
+            .contains("unsupported authorization provider"));
     }
 
     #[test]

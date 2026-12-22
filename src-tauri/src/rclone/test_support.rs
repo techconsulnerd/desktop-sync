@@ -103,6 +103,20 @@ fn process_fixture() {
             .write_all(&vec![b'x'; 256 * 1024])
             .unwrap();
     }
+    if mode == "auth-env" {
+        let payload = serde_json::json!({
+            "access_token": "dummy-process-token",
+            "drive_client_id": std::env::var("RCLONE_DRIVE_CLIENT_ID").ok(),
+            "drive_client_secret": std::env::var("RCLONE_DRIVE_CLIENT_SECRET").ok(),
+            "dropbox_client_id": std::env::var("RCLONE_DROPBOX_CLIENT_ID").ok(),
+            "dropbox_client_secret": std::env::var("RCLONE_DROPBOX_CLIENT_SECRET").ok(),
+        });
+        println!("Paste the following into your remote machine --->");
+        println!("{payload}");
+        println!("<---End paste");
+        std::io::stdout().flush().unwrap();
+        return;
+    }
     if mode == "url" {
         let mut stderr = std::io::stderr();
         writeln!(

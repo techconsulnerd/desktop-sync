@@ -54,7 +54,7 @@ Desktop Sync is a cross-platform desktop app built on **Tauri 2 + Svelte 5 + Tai
 ## Getting started
 
 ### ⚠️ Windows SmartScreen Warning (first run)
-On Windows, the first time you run the **Desktop Sync NSIS installer** (`Desktop Sync_1.0.0_x64-setup.exe`), Windows SmartScreen may warn that the publisher is untrusted or that the app was downloaded from the internet. This is expected for unsigned installers.
+On Windows, the first time you run the **Desktop Sync NSIS installer** (`Desktop Sync_1.0.1_x64-setup.exe`), Windows SmartScreen may warn that the publisher is untrusted or that the app was downloaded from the internet. This is expected for unsigned installers.
 
 **To install anyway:**
 1. Click **More info** → **Run anyway**

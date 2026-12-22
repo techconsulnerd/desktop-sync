@@ -1,7 +1,7 @@
 {
   "name": "desktop-sync",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "tauri": "tauri",
-    "winget": "echo Winget manifest exists at Desktop Sync_1.0.0_x64-setup.exe.winget",
+    "winget": "echo Winget manifest exists at Desktop Sync_1.0.1_x64-setup.exe.winget",
     "pack:msix": "npm run tauri build && mkdir dist && copy /Y src-tauri\\target\\release\\Desktop Sync.exe dist\\ >nul && winapp pack .\\dist --cert .\\devcert.pfx"
   },
   "dependencies": {

@@ -75,8 +75,8 @@
 
   function oauthAttemptKey(): string {
     if (!provider || !draft) return "";
-    const clientId = draft.parameters["client_id"] ?? "";
-    const clientSecret = draft.parameters["client_secret"] ?? "";
+    const clientId = (draft.parameters["client_id"] ?? "").trim();
+    const clientSecret = (draft.parameters["client_secret"] ?? "").trim();
     return `${provider.id}|${clientId}|${clientSecret}`;
   }
 
@@ -151,7 +151,14 @@
     authUrl = null;
     openFailed = false;
     try {
-      const result = await remoteAuthorize(provider.id, requestId);
+      const clientId = draft.parameters["client_id"]?.trim() ?? "";
+      const clientSecret = draft.parameters["client_secret"]?.trim() ?? "";
+      const result = await remoteAuthorize(
+        provider.id,
+        requestId,
+        clientId || undefined,
+        clientSecret || undefined,
+      );
       if (attempt?.requestId !== requestId) return; // superseded or cancelled meanwhile
       attempt = null;
       oauthToken = result.token;
