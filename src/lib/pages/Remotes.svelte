@@ -100,14 +100,14 @@
     <div class="grid gap-3">
       {#each remotes as remote (remote.name)}
         <Card.Root>
-          <Card.Header class="flex-row items-center justify-between space-y-0">
-            <div class="space-y-1">
-              <Card.Title class="text-base">{remote.name}</Card.Title>
-              <Card.Description class="text-xs" data-testid="remote-type">
+          <Card.Header class="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+            <div class="min-w-0 flex-1 space-y-1">
+              <Card.Title class="text-base break-words">{remote.name}</Card.Title>
+              <Card.Description class="text-xs break-words" data-testid="remote-type">
                 {remote.remoteType}
               </Card.Description>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
               {#if results[remote.name] !== undefined && results[remote.name] !== null}
                 {#if results[remote.name]}
                   <Badge>reachable</Badge>

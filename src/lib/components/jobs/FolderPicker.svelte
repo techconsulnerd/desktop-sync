@@ -151,14 +151,14 @@
           {/each}
         </select>
         {#if selectedRemoteType === "local"}
-          <Button variant="outline" size="sm" type="button" onclick={browseLocal}>
+          <Button variant="outline" size="sm" type="button" class="shrink-0" onclick={browseLocal}>
             Local…
           </Button>
         {/if}
       </div>
 
       {#if error}
-        <div class="rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1 text-xs text-destructive">
+        <div class="min-w-0 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1 text-xs text-destructive break-words">
           {error}
         </div>
       {/if}
@@ -167,7 +167,7 @@
         <Button variant="outline" size="sm" type="button" disabled={!currentPath} onclick={goUp}>
           ↑ Up
         </Button>
-        <span class="truncate font-mono text-muted-foreground">/{currentPath}</span>
+        <span class="min-w-0 truncate font-mono text-muted-foreground">/{currentPath}</span>
       </div>
 
       <div class="h-48 overflow-y-auto rounded-md border p-1 text-sm">

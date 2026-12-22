@@ -127,7 +127,7 @@
               {#each filteredRuns as run (run.runId)}
                 <tr class="hover:bg-muted/20">
                   <td class="px-4 py-3 font-medium">
-                    <div>{run.jobName || jobsMap[run.jobId]?.name || run.jobId}</div>
+                    <div class="break-words">{run.jobName || jobsMap[run.jobId]?.name || run.jobId}</div>
                     <div class="mt-0.5 flex items-center gap-1.5">
                       <Badge variant="outline" class="text-[10px] uppercase">{run.trigger || "manual"}</Badge>
                       {#if run.status === "success"}

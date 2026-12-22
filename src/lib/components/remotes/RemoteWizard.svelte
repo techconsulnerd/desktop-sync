@@ -255,7 +255,7 @@
         <FieldsStep provider={provider} onBack={() => (step = "provider")} onDone={fieldsDone} />
       {/key}
     {:else if step === "review" && draft}
-      <div class="space-y-4">
+      <div class="min-w-0 space-y-4">
         {#if provider && provider.requiresOAuth}
           <ConnectAccount
             provider={provider}
@@ -269,23 +269,27 @@
             onRetryOpen={retryOpen}
           />
         {/if}
-        <div class="rounded-md border px-3 py-2 text-sm">
-          <div>
-            <span class="text-muted-foreground text-xs">Name:</span>
-            <span class="font-medium">{draft.name}</span>
+        <div class="min-w-0 rounded-md border px-3 py-2 text-sm">
+          <div class="flex gap-1">
+            <span class="text-muted-foreground shrink-0 text-xs">Name:</span>
+            <span class="min-w-0 font-medium break-all">{draft.name}</span>
           </div>
-          <div>
-            <span class="text-muted-foreground text-xs">Type:</span>
-            <span class="font-medium">{draft.remoteType}</span>
+          <div class="flex gap-1">
+            <span class="text-muted-foreground shrink-0 text-xs">Type:</span>
+            <span class="min-w-0 font-medium break-all">{draft.remoteType}</span>
           </div>
         </div>
-        <div class="space-y-1">
+        <div class="min-w-0 space-y-1">
           <p class="text-muted-foreground text-xs">Parameters</p>
-          <div class="max-h-40 space-y-1 overflow-y-auto rounded-md border px-3 py-2 text-xs">
+          <div class="max-h-40 min-w-0 space-y-1 overflow-x-hidden overflow-y-auto rounded-md border px-3 py-2 text-xs">
             {#each Object.entries(draft.parameters) as [key, value], index (index)}
-              <div class="flex justify-between gap-4">
-                <span class="font-mono">{key}</span>
-                <span class={isSecretKey(key) ? "text-muted-foreground font-mono" : "font-mono"}>
+              <div class="flex min-w-0 justify-between gap-4">
+                <span class="max-w-[45%] min-w-0 shrink-0 font-mono break-all">{key}</span>
+                <span
+                  class="{isSecretKey(key)
+                    ? 'text-muted-foreground'
+                    : ''} min-w-0 text-right font-mono break-all"
+                >
                   {isSecretKey(key) ? "••••••••" : value}
                 </span>
               </div>

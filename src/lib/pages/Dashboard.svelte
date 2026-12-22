@@ -76,8 +76,8 @@
   <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
   <div class="grid gap-3 sm:grid-cols-2">
     <Card.Root>
-      <Card.Header class="flex-row items-start justify-between space-y-0">
-        <div>
+      <Card.Header class="flex-row items-start justify-between gap-2 space-y-0">
+        <div class="min-w-0">
           <Card.Title class="text-sm font-medium">App</Card.Title>
           <Card.Description>
             {#if info}
@@ -90,10 +90,10 @@
       </Card.Header>
     </Card.Root>
     <Card.Root>
-      <Card.Header class="flex-row items-start justify-between space-y-0">
-        <div>
+      <Card.Header class="flex-row items-start justify-between gap-2 space-y-0">
+        <div class="min-w-0">
           <Card.Title class="text-sm font-medium">rclone sidecar</Card.Title>
-          <Card.Description>
+          <Card.Description class="break-words">
             {#if version}
               rclone {version.version} ({version.os}/{version.arch})
             {:else}
@@ -103,23 +103,23 @@
         </div>
         {#if sidecar}
           {#if sidecar.running}
-            <Badge>running</Badge>
+            <Badge class="shrink-0">running</Badge>
           {:else}
-            <Badge variant="destructive">down</Badge>
+            <Badge variant="destructive" class="shrink-0">down</Badge>
           {/if}
         {/if}
       </Card.Header>
-      <Card.Footer class="text-xs">
+      <Card.Footer class="min-w-0 text-xs">
         {#if sidecar?.lastError}
-          <span class="text-destructive">{sidecar.lastError}</span>
+          <span class="text-destructive break-words">{sidecar.lastError}</span>
         {/if}
       </Card.Footer>
     </Card.Root>
   </div>
 
   <Card.Root>
-    <Card.Header class="flex-row items-center justify-between space-y-0">
-      <div>
+    <Card.Header class="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+      <div class="min-w-0 flex-1">
         <Card.Title class="text-base">Sync Jobs Overview</Card.Title>
         <Card.Description class="text-xs">
           Active and scheduled sync jobs.
@@ -128,7 +128,12 @@
           {/if}
         </Card.Description>
       </div>
-      <Button variant="outline" size="sm" onclick={() => activePageStore.go("jobs")}>
+      <Button
+        variant="outline"
+        size="sm"
+        class="shrink-0"
+        onclick={() => activePageStore.go("jobs")}
+      >
         Manage Jobs
       </Button>
     </Card.Header>
@@ -138,20 +143,20 @@
       {:else}
         <div class="divide-y text-xs">
           {#each jobs.slice(0, 5) as job (job.id)}
-            <div class="flex items-center justify-between py-2">
-              <div class="space-y-0.5">
+            <div class="flex items-center justify-between gap-3 py-2">
+              <div class="min-w-0 space-y-0.5">
                 <button
                   type="button"
-                  class="text-left font-medium hover:underline cursor-pointer"
+                  class="min-w-0 cursor-pointer text-left font-medium break-words hover:underline"
                   onclick={() => activePageStore.goToJob(job.id)}
                 >
                   {job.name}
                 </button>
-                <div class="text-muted-foreground font-mono text-[11px]">
+                <div class="text-muted-foreground font-mono text-[11px] break-all">
                   {job.source} ➔ {job.destination}
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex shrink-0 items-center gap-2">
                 <div class="text-right">
                   <div class="text-muted-foreground">{formatSchedule(job)}</div>
                   {#if formatNextRun(nextRuns[job.id])}
@@ -160,7 +165,7 @@
                     </div>
                   {/if}
                 </div>
-                <Badge variant={job.enabled ? "default" : "secondary"}>
+                <Badge variant={job.enabled ? "default" : "secondary"} class="shrink-0">
                   {job.enabled ? "enabled" : "disabled"}
                 </Badge>
               </div>

@@ -131,20 +131,27 @@
 </script>
 
 <div class="space-y-4">
-  <div class="flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <Button variant="outline" size="sm" onclick={() => activePageStore.go("jobs")}>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex min-w-0 flex-1 items-center gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        class="shrink-0"
+        onclick={() => activePageStore.go("jobs")}
+      >
         ← Back to Jobs
       </Button>
-      <div>
-        <h1 class="text-2xl font-semibold tracking-tight">{job?.name || "Job Detail"}</h1>
-        <p class="text-xs font-mono text-muted-foreground">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-semibold tracking-tight break-words">
+          {job?.name || "Job Detail"}
+        </h1>
+        <p class="text-xs font-mono text-muted-foreground break-all">
           {job ? `${job.source} ➔ ${job.destination}` : "Loading..."}
         </p>
       </div>
     </div>
 
-    <div>
+    <div class="shrink-0">
       {#if isRunning}
         <Button variant="destructive" size="sm" disabled={cancelling} onclick={handleCancel}>
           {cancelling ? "Cancelling…" : "■ Cancel Run"}
@@ -261,7 +268,7 @@
                 </div>
                 <RunErrors errors={runErrorList(run)} />
               </div>
-              <div>
+              <div class="shrink-0">
                 <Badge
                   variant={run.status === "success"
                     ? "default"

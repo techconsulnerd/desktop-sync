@@ -132,7 +132,7 @@
   const inputClass = "flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 </script>
 
-<form class="space-y-4" onsubmit={handleSubmit}>
+<form class="min-w-0 space-y-4" onsubmit={handleSubmit}>
   {#if showNameField}
     <div class="space-y-2">
       <Label class={labelClass} for="wizard-remote-name">Remote name</Label>
@@ -219,20 +219,26 @@
       </p>
       {#each pairs as pair, index (index)}
         <div class="space-y-1">
-          <div class="flex items-center gap-2">
+          <div class="flex min-w-0 items-center gap-2">
             <Input
               placeholder="key"
               autocomplete="off"
               bind:value={pair.key}
-              class={pairErrors[index] ? "border-destructive w-1/3" : "w-1/3"}
+              class="{pairErrors[index] ? 'border-destructive' : ''} w-1/3 min-w-0"
             />
             <Input
               placeholder="value"
               autocomplete="off"
               bind:value={pair.value}
-              class="flex-1"
+              class="min-w-0 flex-1"
             />
-            <Button type="button" variant="ghost" size="sm" onclick={() => removePair(index)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="shrink-0"
+              onclick={() => removePair(index)}
+            >
               Remove
             </Button>
           </div>

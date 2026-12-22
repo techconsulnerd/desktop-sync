@@ -58,7 +58,7 @@
   });
 </script>
 
-<div class="space-y-4">
+<div class="min-w-0 space-y-4">
   <div class="space-y-1">
     <h3 class="font-medium">Connect {provider.label}</h3>
     <p class="text-muted-foreground text-sm">
@@ -80,7 +80,7 @@
       </Alert.Description>
     </Alert.Root>
     {#if authUrl !== null}
-      <div class="space-y-2 rounded-md border px-3 py-2">
+      <div class="min-w-0 space-y-2 rounded-md border px-3 py-2">
         <p class="text-muted-foreground text-xs">
           {openFailed
             ? "Your browser could not be opened automatically. Open this link manually:"
@@ -97,11 +97,13 @@
         </div>
       </div>
     {/if}
-    <div class="flex items-center justify-between">
-      <Button type="button" variant="outline" onclick={onCancel}>Cancel authorization</Button>
-      <span class="text-muted-foreground flex items-center gap-2 text-xs">
-        <span class="inline-block size-2 animate-pulse rounded-full bg-primary"></span>
-        listening for the token…
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <Button type="button" variant="outline" class="shrink-0" onclick={onCancel}>
+        Cancel authorization
+      </Button>
+      <span class="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
+        <span class="inline-block size-2 shrink-0 animate-pulse rounded-full bg-primary"></span>
+        <span class="min-w-0 break-words">listening for the token…</span>
       </span>
     </div>
   {:else if error}

@@ -273,58 +273,67 @@
         {#if settings.rcloneSource === "custom"}
           <div class="space-y-1">
             <Label for="rclone-path">Custom rclone binary</Label>
-            <div class="flex gap-2">
+            <div class="flex min-w-0 gap-2">
               <Input
                 id="rclone-path"
                 bind:value={settings.rclonePath}
                 placeholder={"C:\\path\\to\\rclone.exe or /usr/local/bin/rclone"}
-                class="font-mono text-xs"
+                class="min-w-0 font-mono text-xs"
               />
-              <Button type="button" variant="outline" size="sm" onclick={chooseRcloneBinary} disabled={!isTauri()}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                class="shrink-0"
+                onclick={chooseRcloneBinary}
+                disabled={!isTauri()}
+              >
                 Browse…
               </Button>
             </div>
           </div>
         {/if}
 
-        <div class="space-y-1 text-xs text-muted-foreground">
+        <div class="min-w-0 space-y-1 text-xs text-muted-foreground break-words">
           <div>
             Active binary:
-            <span class="font-mono">{rcloneStatus?.binaryPath ?? "not found"}</span>
+            <span class="font-mono break-all">{rcloneStatus?.binaryPath ?? "not found"}</span>
           </div>
           <div>
             Probed version:
-            <span class="font-mono">{rcloneStatus?.installedVersion ?? "unknown"}</span>
+            <span class="font-mono break-all">{rcloneStatus?.installedVersion ?? "unknown"}</span>
           </div>
           <div>
             Running version:
-            <span class="font-mono">{rcloneStatus?.runningVersion?.version ?? "unknown"}</span>
+            <span class="font-mono break-all">{rcloneStatus?.runningVersion?.version ?? "unknown"}</span>
           </div>
           {#if settings.rcloneSource === "system"}
-            <div>On PATH: <span class="font-mono">{rcloneStatus?.systemPath ?? "not found"}</span></div>
+            <div>
+              On PATH: <span class="font-mono break-all">{rcloneStatus?.systemPath ?? "not found"}</span>
+            </div>
           {/if}
           {#if rcloneStatus?.source === "bundled"}
             <div>
               Built-in copy:
-              <span class="font-mono">{rcloneStatus?.appBundledPath ?? "not found"}</span>
+              <span class="font-mono break-all">{rcloneStatus?.appBundledPath ?? "not found"}</span>
             </div>
             {#if rcloneStatus?.shadowActive}
               <div>
                 Using verified app-data update:
-                <span class="font-mono">{rcloneStatus.shadowPath}</span>
+                <span class="font-mono break-all">{rcloneStatus.shadowPath}</span>
               </div>
             {/if}
           {/if}
           {#if rcloneStatus?.lastError}
-            <div class="text-destructive">{rcloneStatus.lastError}</div>
+            <div class="text-destructive break-words">{rcloneStatus.lastError}</div>
           {/if}
           {#if rcloneUpdate}
             <div>
               Latest stable:
-              <span class="font-mono">{rcloneUpdate.latestVersion ?? "unknown"}</span>;
+              <span class="font-mono break-all">{rcloneUpdate.latestVersion ?? "unknown"}</span>;
               {rcloneUpdate.updateAvailable ? "update available" : "no update reported"}
               {#if rcloneUpdate.currentVersion}
-                (current <span class="font-mono">{rcloneUpdate.currentVersion}</span>)
+                (current <span class="font-mono break-all">{rcloneUpdate.currentVersion}</span>)
               {/if}
             </div>
           {/if}
@@ -422,9 +431,9 @@
         {#if schedule && schedule.jobs.length > 0}
           <div class="divide-y text-xs">
             {#each schedule.jobs as entry (entry.jobId)}
-              <div class="flex items-center justify-between py-1.5">
-                <span class="text-muted-foreground">Next run for {entry.jobId}</span>
-                <span class="font-mono">{formatNextRun(entry.nextRunAt)}</span>
+              <div class="flex items-center justify-between gap-2 py-1.5">
+                <span class="min-w-0 text-muted-foreground break-all">Next run for {entry.jobId}</span>
+                <span class="shrink-0 font-mono">{formatNextRun(entry.nextRunAt)}</span>
               </div>
             {/each}
           </div>

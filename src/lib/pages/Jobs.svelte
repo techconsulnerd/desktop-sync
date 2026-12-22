@@ -133,36 +133,36 @@
     <div class="grid gap-3">
       {#each jobs as job (job.id)}
         <Card.Root>
-          <Card.Header class="flex-row items-center justify-between space-y-0 pb-2">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
+          <Card.Header class="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-2">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  class="text-left cursor-pointer hover:underline"
+                  class="min-w-0 cursor-pointer text-left hover:underline"
                   onclick={() => activePageStore.goToJob(job.id)}
                 >
-                  <Card.Title class="text-base">
+                  <Card.Title class="text-base break-words">
                     {job.name}
                   </Card.Title>
                 </button>
-                <Badge variant={job.enabled ? "default" : "secondary"}>
+                <Badge variant={job.enabled ? "default" : "secondary"} class="shrink-0">
                   {job.enabled ? "active" : "disabled"}
                 </Badge>
-                <Badge variant="outline" class="uppercase text-[10px]">
+                <Badge variant="outline" class="shrink-0 uppercase text-[10px]">
                   {job.direction}
                 </Badge>
                 {#if job.options.dryRun}
-                  <Badge variant="destructive" class="text-[10px]">dry-run</Badge>
+                  <Badge variant="destructive" class="shrink-0 text-[10px]">dry-run</Badge>
                 {/if}
               </div>
-              <Card.Description class="font-mono text-xs text-muted-foreground">
+              <Card.Description class="font-mono text-xs text-muted-foreground break-all">
                 <span class="text-foreground">{job.source}</span>
                 <span class="mx-1.5 opacity-60">➔</span>
                 <span class="text-foreground">{job.destination}</span>
               </Card.Description>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
               <span class="text-xs text-muted-foreground mr-2">{formatSchedule(job)}</span>
 
               <Button
